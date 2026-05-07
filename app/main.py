@@ -1,4 +1,5 @@
 import argparse
+import json
 import os
 import sys
 
@@ -44,6 +45,16 @@ def main():
 
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
+
+    if (
+        chat.choices[0].message.tool_calls
+        and len(chat.choices[0].message.tool_calls) > 0
+    ):
+        tool_call = chat.choices[0].message.tool_calls[0]
+        if tool_call.function.name == "Read":
+            args = json.loads(tool_call.function.arguments)
+            with open(args["file_path"], "r") as f:
+                print(f.read())
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
