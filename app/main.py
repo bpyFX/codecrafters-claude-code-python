@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import sys
+from cmath import e
 
 from openai import OpenAI
 
@@ -54,13 +55,10 @@ def main():
         if tool_call.function.name == "Read":
             args = json.loads(tool_call.function.arguments)
             with open(args["file_path"], "r") as f:
-                print(f.read())
+                print(f.read(), end="")
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
-
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
