@@ -73,7 +73,28 @@ def main():
                             "required": ["file_path"],
                         },
                     },
-                }
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                            "type": "object",
+                            "required": ["file_path", "content"],
+                            "properties": {
+                                "file_path": {
+                                    "type": "string",
+                                    "description": "The path to the file to write",
+                                },
+                                "content": {
+                                    "type": "string",
+                                    "description": "The content to write to the file",
+                                },
+                            },
+                        },
+                    },
+                },
             ],
         )
 
@@ -125,6 +146,17 @@ def main():
                                 "content": file_contents,
                             }
                         )
+                elif tool_call.function.name == "Write":
+                    tool_args = json.loads(tool_call.function.arguments)
+                    with open(tool_args["file_path"], "w") as f:
+                        f.write(tool_args["content"])
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": "File written successfully",
+                        }
+                    )
 
         else:
             # ──────────────────────────────────────────────
