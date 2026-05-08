@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 
 # ↑↑ These imports are all you need. You won't need any new ones.
@@ -95,6 +96,23 @@ def main():
                         },
                     },
                 },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Bash",
+                        "description": "Execute a shell command",
+                        "parameters": {
+                            "type": "object",
+                            "required": ["command"],
+                            "properties": {
+                                "command": {
+                                    "type": "string",
+                                    "description": "The shell command to execute",
+                                },
+                            },
+                        },
+                    },
+                },
             ],
         )
 
@@ -155,6 +173,18 @@ def main():
                             "role": "tool",
                             "tool_call_id": tool_call.id,
                             "content": "File written successfully",
+                        }
+                    )
+                elif tool_call.function.name == "Bash":
+                    tool_args = json.loads(tool_call.function.arguments)
+                    result = subprocess.run(
+                        tool_args["command"], shell=True, capture_output=True, text=True
+                    )
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": tool_call.id,
+                            "content": result.stdout + result.stderr,
                         }
                     )
 
